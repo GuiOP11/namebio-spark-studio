@@ -8,7 +8,7 @@ const Input = z.object({
 });
 
 export const generate = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => Input.parse(d))
+  .validator((d: unknown) => Input.parse(d))
   .handler(async ({ data }) => {
     const { streamText, Output } = await import("ai");
     const { createOpenAI } = await import("@ai-sdk/openai");
@@ -36,7 +36,7 @@ export const generate = createServerFn({ method: "POST" })
     const result = streamText({
       model: openai.responses("openai/gpt-6-astra"),
       prompt,
-      experimental_output: Output.object({ schema }),
+      output: Output.object({ schema }),
       providerOptions: {
         openai: {
           forceReasoning: true,
@@ -47,7 +47,7 @@ export const generate = createServerFn({ method: "POST" })
         },
       },
     });
-    const text = await result.text;
-    const parsed = schema.parse(JSON.parse(text));
+    const out = await result.output;
+    const parsed = schema.parse(out);
     return parsed as { items: Array<Record<string, string>> };
   });
