@@ -30,7 +30,7 @@ function Index() {
   const [dark, setDark] = useState(false);
   const [a, setA] = useState("");
   const [b, setB] = useState("");
-  const [items, setItems] = useState<Array<Record<string, string>>>([]);
+  const [items, setItems] = useState<Array<{ name: string; handle: string; reason: string; bio: string }>>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState<number | null>(null);
