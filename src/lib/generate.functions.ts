@@ -37,6 +37,25 @@ export const generate = createServerFn({ method: "POST" })
       const out = await result.output;
       return schema.parse(out);
     } catch (err) {
+      const { NoObjectGeneratedError } = await import("ai");
+      if (NoObjectGeneratedError.isInstance(err) && err.text) {
+        const raw = err.text;
+        const start = raw.indexOf("{");
+        const end = raw.lastIndexOf("}");
+        try {
+          const items = (JSON.parse(raw.slice(start, end + 1)).items ?? []) as Array<Record<string, unknown>>;
+          return {
+            items: items.map((it) => ({
+              name: String(it.name ?? ""),
+              handle: String(it.handle ?? ""),
+              reason: String(it.reason ?? ""),
+              bio: String(it.bio ?? ""),
+            })),
+          };
+        } catch {
+          console.error("Gemini unparsable output:", raw.slice(0, 600));
+        }
+      }
       const msg = err instanceof Error ? err.message : String(err);
       console.error("Gemini error:", msg);
       if (/API key|API_KEY|PERMISSION_DENIED|401|403/i.test(msg)) {
