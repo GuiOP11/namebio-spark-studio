@@ -28,7 +28,7 @@ export const generate = createServerFn({ method: "POST" })
 
     try {
       const result = streamText({
-        model: google("gemini-3.5-flash"),
+        model: google("gemini-3.8-flash"),
         prompt,
         output: Output.object({ schema }),
         maxRetries: 0,
@@ -60,6 +60,9 @@ export const generate = createServerFn({ method: "POST" })
       console.error("Gemini error:", msg);
       if (/API key|API_KEY|PERMISSION_DENIED|401|403/i.test(msg)) {
         throw new Error("A chave do Gemini foi recusada pelo Google. Confira se ela está ativa.");
+      }
+      if (/503|high demand|UNAVAILABLE|overloaded/i.test(msg)) {
+        throw new Error("O Gemini está sobrecarregado agora. Tente de novo em instantes.");
       }
       if (/429|quota|RESOURCE_EXHAUSTED/i.test(msg)) {
         throw new Error("Limite gratuito do Gemini atingido. Tente de novo em alguns minutos.");
