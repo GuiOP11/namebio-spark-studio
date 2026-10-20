@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Keep the site-wide AdSense loader in the root route's head scripts so it appears in server-rendered page source.
+- Text generation calls Google Gemini directly with the project's GEMINI_API_KEY secret, trying a backup model when Google reports overload, because the owner chose to use their own Gemini account.
