@@ -29,14 +29,14 @@ export const generate = createServerFn({ method: "POST" })
     const { NoObjectGeneratedError } = await import("ai");
     // Google's free tier sometimes returns "high demand" (503), even mid-answer.
     // Try the recommended model, then a backup model, with a short pause between.
-    const models = ["gemini-3.8-flash", "gemini-flash-latest"];
+    const models = ["gemini-3.8-flash", "gemini-flash-latest"] as const;
     let lastMsg = "";
     for (let i = 0; i < models.length; i++) {
       if (i > 0) await new Promise((r) => setTimeout(r, 1500));
       let streamErr = "";
       try {
         const result = streamText({
-          model: google(models[i]),
+          model: google(models[i]!),
           prompt,
           output: Output.object({ schema }),
           maxRetries: 0,
@@ -56,10 +56,10 @@ export const generate = createServerFn({ method: "POST" })
             if (items.length) {
               return {
                 items: items.map((it) => ({
-                  name: String(it.name ?? ""),
-                  handle: String(it.handle ?? ""),
-                  reason: String(it.reason ?? ""),
-                  bio: String(it.bio ?? ""),
+                  name: String(it["name"] ?? ""),
+                  handle: String(it["handle"] ?? ""),
+                  reason: String(it["reason"] ?? ""),
+                  bio: String(it["bio"] ?? ""),
                 })),
               };
             }
